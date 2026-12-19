@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HIROKI AI BUSINESS SYSTEM</title>
+  <meta name="theme-color" content="#0b1120" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #131c31;
+      --bg-elev-2: #19243d;
+      --border: #24324f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --tattoo: #f59e0b;
+      --tattoo-bg: rgba(245, 158, 11, 0.14);
+      --mindset: #38bdf8;
+      --mindset-bg: rgba(56, 189, 248, 0.14);
+      --digital: #10b981;
+      --digital-bg: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --sidebar-w: 236px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 15px;
+      color: inherit;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: #0e1628;
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .nav-btn:hover {
+      background: var(--bg-elev);
+      color: var(--text);
+    }
+    .nav-btn.active {
+      background: var(--bg-elev-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--tattoo-bg);
+      color: var(--tattoo);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .safety-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 22px 24px 96px;
+      max-width: calc(100% - var(--sidebar-w));
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .page-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Mobile bottom nav */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(14, 22, 40, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .bnav-btn {
+      min-height: 50px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .bnav-btn.active {
+      background: var(--bg-elev-2);
+      color: var(--text);
+    }
+    .bnav-icon { font-size: 16px; line-height: 1; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* Business Accents */
+    .biz-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .biz-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .biz-tattoo::before { background: var(--tattoo); }
+    .biz-mindset::before { background: var(--mindset); }
+    .biz-digital::before { background: var(--digital); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tag-tattoo { background: var(--tattoo-bg); color: var(--tattoo); }
+    .tag-mindset { background: var(--mindset-bg); color: var(--mindset); }
+    .tag-digital { background: var(--digital-bg); color: var(--digital); }
+    .tag-muted { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .tag-danger { background: var(--danger-bg); color: #fca5a5; }
+
+    .progress-track {
+      height: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elev-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    .btn-success {
+      background: #059669;
+      border-color: #10b981;
+      color: #fff;
+    }
+    .btn-amber {
+      background: #b45309;
+      border-color: #f59e0b;
+      color: #fff;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: #38bdf8;
+    }
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--bg-elev-2);
+      border-color: #64748b;
+    }
+    .tab-btn.active.t-tattoo { border-color: var(--tattoo); color: var(--tattoo); background: var(--tattoo-bg); }
+    .tab-btn.active.t-mindset { border-color: var(--mindset); color: var(--mindset); background: var(--mindset-bg); }
+    .tab-btn.active.t-digital { border-color: var(--digital); color: var(--digital); background: var(--digital-bg); }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* List items */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .list-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .list-item.done {
+      opacity: 0.6;
+    }
+    .check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid #475569;
+      background: transparent;
+      color: #fff;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-btn.checked {
+      background: var(--digital);
+      border-color: var(--digital);
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 100;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .pre-box {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.65;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .grid-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .bottom-nav { display: grid; }
+      .main {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 16px 14px 96px;
+      }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (iPad Landscape / Desktop) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">HIROKI AI<br>BUSINESS SYSTEM</div>
+        <div class="brand-sub">3事業統合・月額0円・iPad対応</div>
+      </div>
+      <nav class="nav-list" id="sideNav">
+        <button class="nav-btn active" data-view="overview">📊 統合ダッシュボード</button>
+        <button class="nav-btn" data-view="businesses">🏢 3事業管理</button>
+        <button class="nav-btn" data-view="studio">✨ AIスタジオ＆承認 <span class="nav-badge" id="navPendingBadge">0</span></button>
+        <button class="nav-btn" data-view="tasks">✅ タスク・予定</button>
+        <button class="nav-btn" data-view="finance">💰 売上・経費・利益</button>
+        <button class="nav-btn" data-view="backup">⚙️ 設定・バックアップ</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="safety-pill">🛡️ 自動公開OFF・承認制</div>
+        <div style="margin-top:8px;">端末内自動保存 (localStorage)</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">統合ダッシュボード</h1>
+          <p class="page-sub" id="pageSub">HIROKI TATTOO / MINDSET UNLOCKED / AI DIGITAL BUSINESS</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="safety-pill">サンプルデータ編集可能</span>
+          <button class="btn btn-sm" onclick="exportBackup()">⬇️ バックアップ保存</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="grid-kpi" id="overviewKpis"></div>
+        <div class="grid-3" id="overviewBizCards"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">事業別 売上 vs 経費（今月）</h2>
+              <span class="small muted">単位：円</span>
+            </div>
+            <div id="revenueChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">承認待ちキュー（必ず確認後に公開）</h2>
+              <button class="btn btn-sm" onclick="switchView('studio')">すべて見る</button>
+            </div>
+            <div class="list-stack" id="overviewPendingList"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">今日の優先タスク</h2>
+            <button class="btn btn-sm" onclick="switchView('tasks')">タスク管理へ</button>
+          </div>
+          <div class="list-stack" id="overviewTaskList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: 3 BUSINESSES -->
+      <section class="view" id="view-businesses">
+        <div class="tabs">
+          <button class="tab-btn active t-tattoo" data-biz-tab="tattoo">1. HIROKI TATTOO</button>
+          <button class="tab-btn t-mindset" data-biz-tab="mindset">2. MINDSET UNLOCKED</button>
+          <button class="tab-btn t-digital" data-biz-tab="digital">3. AI DIGITAL BUSINESS</button>
+        </div>
+
+        <!-- TATTOO -->
+        <div id="biz-panel-tattoo">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header">
+              <h2 class="card-title">顧客・予約・作品管理</h2>
+              <span class="tag tag-tattoo">HIROKI TATTOO</span>
+            </div>
+            <form onsubmit="addTattooBooking(event)" class="form-grid">
+              <div class="field"><label>顧客名</label><input class="input" id="tClient" required placeholder="例：山田 太郎" /></div>
+              <div class="field"><label>作品 / デザイン</label><input class="input" id="tDesign" required placeholder="例：ブラック＆グレー 龍" /></div>
+              <div class="field"><label>予約日</label><input class="input" id="tDate" type="date" required /></div>
+              <div class="field"><label>金額（円）</label><input class="input" id="tPrice" type="number" min="0" required placeholder="45000" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button class="btn btn-amber" type="submit" style="width:100%;">＋ 予約を追加</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>予約日</th><th>顧客</th><th>作品</th><th>金額</th><th>ステータス</th><th>操作</th></tr></thead>
+                <tbody id="tattooBookingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">海外スタジオ応募管理</h2>
+              <span class="tag tag-tattoo">ゲストスポット / レジデンシー</span>
+            </div>
+            <form onsubmit="addStudioApp(event)" class="form-grid">
+              <div class="field"><label>スタジオ名</label><input class="input" id="sName" required placeholder="例：Bangkok Ink House" /></div>
+              <div class="field"><label>国 / 都市</label><input class="input" id="sCity" required placeholder="例：タイ・バンコク" /></div>
+              <div class="field"><label>ステータス</label>
+                <select class="select" id="sStatus">
+                  <option>準備中</option><option>応募済</option><option>返信待ち</option><option>面談</option><option>合格</option>
+                </select>
+              </div>
+              <div class="field"><label>メモ</label><input class="input" id="sNote" placeholder="ポートフォリオ送付済み など" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button class="btn btn-amber" type="submit" style="width:100%;">＋ 応募を追加</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>スタジオ名</th><th>国 / 都市</th><th>ステータス</th><th>メモ</th><th>操作</th></tr></thead>
+                <tbody id="studioAppsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- MINDSET -->
+        <div id="biz-panel-mindset" style="display:none;">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header">
+              <h2 class="card-title">チャンネルKPI（YouTube / IG / TikTok）</h2>
+              <button class="btn btn-sm btn-primary" onclick="saveMindsetKpi()">KPIを保存</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>YouTube 登録者数</label><input class="input" id="mkYtSubs" type="number" min="0" /></div>
+              <div class="field"><label>月間再生数</label><input class="input" id="mkViews" type="number" min="0" /></div>
+              <div class="field"><label>IG / TikTok 合計フォロワー</label><input class="input" id="mkFollowers" type="number" min="0" /></div>
+              <div class="field"><label>今月チャンネル収益（円）</label><input class="input" id="mkRevenue" type="number" min="0" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">動画・画像・台本コンテンツ企画ボード</h2>
+              <span class="tag tag-mindset">MINDSET UNLOCKED</span>
+            </div>
+            <form onsubmit="addMindsetPlan(event)" class="form-grid">
+              <div class="field"><label>企画タイトル</label><input class="input" id="mpTitle" required placeholder="例：朝5分の思考リセット術" /></div>
+              <div class="field"><label>媒体</label>
+                <select class="select" id="mpPlatform">
+                  <option>YouTube</option><option>Instagram</option><option>TikTok</option>
+                </select>
+              </div>
+              <div class="field"><label>投稿予定日</label><input class="input" id="mpDate" type="date" required /></div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button class="btn btn-primary" type="submit" style="width:100%;">＋ 企画を追加</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>予定日</th><th>媒体</th><th>タイトル</th><th>ステータス</th><th>操作</th></tr></thead>
+                <tbody id="mindsetPlansBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIGITAL -->
+        <div id="biz-panel-digital" style="display:none;">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header">
+              <h2 class="card-title">デジタル商品管理（売上自動計算）</h2>
+              <span class="tag tag-digital">AI DIGITAL BUSINESS</span>
+            </div>
+            <form onsubmit="addDigitalProduct(event)" class="form-grid">
+              <div class="field"><label>商品名</label><input class="input" id="dpName" required placeholder="例：AI台本テンプレ集" /></div>
+              <div class="field"><label>単価（円）</label><input class="input" id="dpPrice" type="number" min="0" required placeholder="2980" /></div>
+              <div class="field"><label>販売数</label><input class="input" id="dpSold" type="number" min="0" required placeholder="0" /></div>
+              <div class="field"><label>ステータス</label>
+                <select class="select" id="dpStatus">
+                  <option>企画</option><option>制作中</option><option>販売中</option>
+                </select>
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button class="btn btn-success" type="submit" style="width:100%;">＋ 商品を追加</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>商品名</th><th>単価</th><th>販売数</th><th>売上合計</th><th>ステータス</th><th>操作</th></tr></thead>
+                <tbody id="digitalProductsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">新規収益アイデア・開発パイプライン</h2>
+            </div>
+            <form onsubmit="addDigitalIdea(event)" class="form-grid">
+              <div class="field"><label>アイデア名</label><input class="input" id="diTitle" required placeholder="例：Notion副業管理テンプレ" /></div>
+              <div class="field"><label>見込み単価（円）</label><input class="input" id="diEstPrice" type="number" min="0" required placeholder="1980" /></div>
+              <div class="field"><label>優先度</label>
+                <select class="select" id="diPriority"><option>高</option><option>中</option><option>低</option></select>
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button class="btn btn-success" type="submit" style="width:100%;">＋ アイデア追加</button>
+              </div>
+            </form>
+            <div class="list-stack" id="digitalIdeasList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: AI STUDIO & APPROVAL -->
+      <section class="view" id="view-studio">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header">
+            <h2 class="card-title">✨ AIコンテンツ下書き・プロンプト生成（無料・オフライン対応）</h2>
+            <span class="safety-pill">自動公開OFF：すべて確認・承認後に公開</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>対象事業</label>
+              <select class="select" id="genBiz">
+                <option value="tattoo">HIROKI TATTOO</option>
+                <option value="mindset">MINDSET UNLOCKED</option>
+                <option value="digital">AI DIGITAL BUSINESS</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>媒体 / 形式</label>
+              <select class="select" id="genPlatform">
+                <option>Instagram</option>
+                <option>TikTok</option>
+                <option>YouTube台本</option>
+                <option>販売ページ</option>
+                <option>海外スタジオ応募メール</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>テーマ・キーワード</label>
+              <input class="input" id="genTheme" placeholder="例：ブラック＆グレーの新作、予約空き枠" />
+            </div>
+            <div class="field">
+              <label>ターゲット読者</label>
+              <input class="input" id="genTarget" placeholder="例：20〜30代の海外志向・自己成長層" />
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn btn-primary" onclick="generateContent()">⚡ 下書き・プロンプト生成</button>
+            <button class="btn btn-success" onclick="saveDraftToQueue()">📥 承認待ちキューに保存</button>
+            <button class="btn" onclick="copyText('genDraft')">📋 下書きコピー</button>
+            <button class="btn" onclick="copyText('genPrompt')">🤖 外部AI用プロンプトコピー</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div>
+              <div class="small muted" style="margin-bottom:6px;">生成された投稿下書き / 台本（そのまま編集可能）</div>
+              <textarea class="textarea" id="genDraft" style="min-height:190px;" placeholder="ここに下書きが生成されます"></textarea>
+            </div>
+            <div>
+              <div class="small muted" style="margin-bottom:6px;">ChatGPT / Gemini 等に貼る最適化プロンプト</div>
+              <textarea class="textarea" id="genPrompt" style="min-height:190px;" placeholder="ここにプロンプトが生成されます"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">投稿前チェック・承認キュー</h2>
+            <div class="tabs" style="margin-bottom:0;">
+              <button class="tab-btn active" data-q-tab="pending" onclick="setQueueTab('pending')">承認待ち (<span id="cntPending">0</span>)</button>
+              <button class="tab-btn" data-q-tab="revision" onclick="setQueueTab('revision')">差し戻し (<span id="cntRevision">0</span>)</button>
+              <button class="tab-btn" data-q-tab="approved" onclick="setQueueTab('approved')">承認済 (<span id="cntApproved">0</span>)</button>
+            </div>
+          </div>
+          <div class="list-stack" id="approvalQueueList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: TASKS -->
+      <section class="view" id="view-tasks">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header">
+            <h2 class="card-title">新規タスク追加</h2>
+          </div>
+          <form onsubmit="addTask(event)" class="form-grid">
+            <div class="field"><label>タスク内容</label><input class="input" id="tkTitle" required placeholder="例：新作リール動画のサムネ確認" /></div>
+            <div class="field"><label>事業</label>
+              <select class="select" id="tkBiz">
+                <option value="tattoo">HIROKI TATTOO</option>
+                <option value="mindset">MINDSET UNLOCKED</option>
+                <option value="digital">AI DIGITAL BUSINESS</option>
+              </select>
+            </div>
+            <div class="field"><label>期限</label><input class="input" id="tkDue" type="date" required /></div>
+            <div class="field"><label>優先度</label>
+              <select class="select" id="tkPriority"><option>高</option><option>中</option><option>低</option></select>
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+              <button class="btn btn-primary" type="submit" style="width:100%;">＋ タスク追加</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">タスク・スケジュール一覧</h2>
+            <div class="tabs" style="margin-bottom:0;" id="taskFilterTabs">
+              <button class="tab-btn active" onclick="setTaskFilter('all')">すべて</button>
+              <button class="tab-btn" onclick="setTaskFilter('tattoo')">TATTOO</button>
+              <button class="tab-btn" onclick="setTaskFilter('mindset')">MINDSET</button>
+              <button class="tab-btn" onclick="setTaskFilter('digital')">DIGITAL</button>
+            </div>
+          </div>
+          <div class="list-stack" id="tasksList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: FINANCE -->
+      <section class="view" id="view-finance">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header">
+            <h2 class="card-title">収支記録を追加</h2>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="small muted">表示月：</span>
+              <input class="input" type="month" id="financeMonth" style="min-height:38px;width:165px;" onchange="renderAll()" />
+            </div>
+          </div>
+          <form onsubmit="addFinance(event)" class="form-grid">
+            <div class="field"><label>日付</label><input class="input" id="fnDate" type="date" required /></div>
+            <div class="field"><label>事業</label>
+              <select class="select" id="fnBiz">
+                <option value="tattoo">HIROKI TATTOO</option>
+                <option value="mindset">MINDSET UNLOCKED</option>
+                <option value="digital">AI DIGITAL BUSINESS</option>
+              </select>
+            </div>
+            <div class="field"><label>区分</label>
+              <select class="select" id="fnType">
+                <option value="income">売上</option>
+                <option value="expense">経費</option>
+              </select>
+            </div>
+            <div class="field"><label>金額（円）</label><input class="input" id="fnAmount" type="number" min="0" required placeholder="30000" /></div>
+            <div class="field"><label>内容</label><input class="input" id="fnNote" required placeholder="例：ワンポイント施術代 / 消耗品" /></div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+              <button class="btn btn-success" type="submit" style="width:100%;">＋ 記録する</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header"><h2 class="card-title">事業別・全体の月次集計</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>事業</th><th>売上</th><th>経費</th><th>純利益</th></tr></thead>
+              <tbody id="financeSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">収支履歴</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>日付</th><th>事業</th><th>区分</th><th>内容</th><th>金額</th><th>操作</th></tr></thead>
+              <tbody id="financeListBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: BACKUP & EXTENSIBILITY -->
+      <section class="view" id="view-backup">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">データ保存・バックアップ</h2></div>
+            <p class="muted small" style="margin-top:0;">
+              すべてのデータはiPadのブラウザ内（localStorage）に自動保存されます。機種変更やキャッシュ消去に備え、定期的にJSONファイルとして「ファイル」アプリへ保存してください。
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;">
+              <button class="btn btn-primary" onclick="exportBackup()">⬇️ JSONバックアップ保存</button>
+              <label class="btn btn-success" style="cursor:pointer;">
+                ⬆️ JSONファイルを復元
+                <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
+              </label>
+              <button class="btn btn-danger" onclick="resetDemoData()">🔄 サンプルデータに戻す</button>
+            </div>
+            <div class="small muted" id="lastSavedInfo"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">将来の無料自動化 拡張ロードマップ</h2></div>
+            <div class="list-stack">
+              <div class="list-item">
+                <div>
+                  <div style="font-weight:700;">1. Google Apps Script (無料)</div>
+                  <div class="small muted">バックアップJSONをGoogleスプレッドシートへ自動同期・予約フォーム連携。</div>
+                </div>
+                <span class="tag tag-mindset">準備OK</span>
+              </div>
+              <div class="list-item">
+                <div>
+                  <div style="font-weight:700;">2. GitHub Actions (無料枠)</div>
+                  <div class="small muted">週次レポート生成や投稿カレンダーの自動整理をリポジトリ上で実行。</div>
+                </div>
+                <span class="tag tag-digital">拡張可</span>
+              </div>
+              <div class="list-item">
+                <div>
+                  <div style="font-weight:700;">3. Webhook / Make (無料枠)</div>
+                  <div class="small muted">「承認済」ステータスになった下書きだけを外部通知・下書き登録へ送信。</div>
+                </div>
+                <span class="tag tag-tattoo">承認制維持</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation (iPad Portrait / Mobile) -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="bnav-btn active" data-view="overview"><span class="bnav-icon">📊</span><span>統合</span></button>
+    <button class="bnav-btn" data-view="businesses"><span class="bnav-icon">🏢</span><span>3事業</span></button>
+    <button class="bnav-btn" data-view="studio"><span class="bnav-icon">✨</span><span>AI承認</span></button>
+    <button class="bnav-btn" data-view="tasks"><span class="bnav-icon">✅</span><span>タスク</span></button>
+    <button class="bnav-btn" data-view="finance"><span class="bnav-icon">💰</span><span>収支</span></button>
+    <button class="bnav-btn" data-view="backup"><span class="bnav-icon">⚙️</span><span>設定</span></button>
+  </nav>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">投稿案を編集</h3>
+        <button class="btn btn-sm" onclick="closeEditModal()">閉じる</button>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>タイトル</label>
+        <input class="input" id="editTitle" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>本文</label>
+        <textarea class="textarea" id="editBody" style="min-height:200px;"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn" onclick="closeEditModal()">キャンセル</button>
+        <button class="btn btn-primary" onclick="saveEditModal()">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "hiroki_ai_business_system_v1";
+
+    const BIZ_META = {
+      tattoo:  { name: "HIROKI TATTOO", short: "TATTOO", color: "#f59e0b", tagClass: "tag-tattoo", cardClass: "biz-tattoo" },
+      mindset: { name: "MINDSET UNLOCKED", short: "MINDSET", color: "#38bdf8", tagClass: "tag-mindset", cardClass: "biz-mindset" },
+      digital: { name: "AI DIGITAL BUSINESS", short: "DIGITAL", color: "#10b981", tagClass: "tag-digital", cardClass: "biz-digital" }
+    };
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const currentMonthStr = () => new Date().toISOString().slice(0, 7);
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    const yen = (n) => "¥" + (Number(n) || 0).toLocaleString("ja-JP");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function getDefaultData() {
+      const m = currentMonthStr();
+      return {
+        updatedAt: new Date().toISOString(),
+        goals: { tattoo: 300000, mindset: 100000, digital: 150000 },
+        tattooBookings: [
+          { id: uid(), date: `${m}-22`, client: "佐藤 健太", design: "ブラック＆グレー 前腕", price: 55000, status: "予約確定" },
+          { id: uid(), date: `${m}-14`, client: "田中 美咲", design: "ファインライン 植物", price: 32000, status: "入金済" },
+          { id: uid(), date: `${m}-28`, client: "Alex M.", design: "和彫り ワンポイント", price: 48000, status: "相談中" }
+        ],
+        studioApps: [
+          { id: uid(), name: "Bangkok Ink Studio", city: "タイ・バンコク", status: "返信待ち", note: "ポートフォリオPDF送付済" },
+          { id: uid(), name: "Melb Tattoo Co.", city: "豪州・メルボルン", status: "準備中", note: "英語カバーレター作成中" }
+        ],
+        mindsetKpi: { ytSubs: 1240, views: 38500, followers: 4200, revenue: 18000 },
+        mindsetPlans: [
+          { id: uid(), date: `${m}-20`, platform: "YouTube", title: "迷いが消える朝の思考リセット3分", status: "AI台本作成中" },
+          { id: uid(), date: `${m}-21`, platform: "TikTok", title: "行動できない人が最初に捨てる習慣", status: "承認待ち" },
+          { id: uid(), date: `${m}-16`, platform: "Instagram", title: "毎日1%だけ変えるルール", status: "公開済" }
+        ],
+        digitalProducts: [
+          { id: uid(), name: "AI台本＆構成テンプレ集", price: 2980, sold: 14, status: "販売中" },
+          { id: uid(), name: "個人事業主向けタスク管理Notion", price: 3980, sold: 8, status: "販売中" },
+          { id: uid(), name: "タトゥー集客リール設計ガイド", price: 4980, sold: 0, status: "制作中" }
+        ],
+        digitalIdeas: [
+          { id: uid(), title: "海外スタジオ応募用 英語メールテンプレパック", estPrice: 1980, priority: "高" },
+          { id: uid(), title: "AIショート動画フック100選", estPrice: 1480, priority: "中" }
+        ],
+        queue: [
+          {
+            id: uid(),
+            biz: "tattoo",
+            platform: "Instagram",
+            title: "今月の空き枠案内（サンプル）",
+            body: "【ご予約空き枠のご案内】\nブラック＆グレー / ファインライン対応可能です。\nデザインのご相談はDMからお気軽にどうぞ。\n\n#tattoo #blackandgrey #tokyo",
+            status: "pending",
+            createdAt: new Date().toLocaleString("ja-JP"),
+            approvedAt: ""
+          },
+          {
+            id: uid(),
+            biz: "mindset",
+            platform: "TikTok",
+            title: "行動できない人が捨てる習慣（サンプル）",
+            body: "完璧に準備してから動こうとしていませんか？\n成功する人は「60点で出して直す」を繰り返します。\n今日やることを1つだけ書き出してみてください。\n\n#マインドセット #自己成長 #行動力",
+            status: "pending",
+            createdAt: new Date().toLocaleString("ja-JP"),
+            approvedAt: ""
+          }
+        ],
+        tasks: [
+          { id: uid(), title: "承認待ち投稿2件を確認してOK判断", biz: "mindset", due: todayStr(), priority: "高", done: false },
+          { id: uid(), title: "バンコクのスタジオへフォローメール確認", biz: "tattoo", due: `${m}-21`, priority: "高", done: false },
+          { id: uid(), title: "新作ガイドの販売ページ見出しを確定", biz: "digital", due: `${m}-23`, priority: "中", done: false },
+          { id: uid(), title: "インク・ニードル消耗品の経費記帳", biz: "tattoo", due: `${m}-19`, priority: "低", done: true }
+        ],
+        finance: [
+          { id: uid(), date: `${m}-14`, biz: "tattoo", type: "income", amount: 32000, note: "施術代（田中様）" },
+          { id: uid(), date: `${m}-08`, biz: "tattoo", type: "income", amount: 75000, note: "施術代（カバーアップ）" },
+          { id: uid(), date: `${m}-10`, biz: "tattoo", type: "expense", amount: 14500, note: "インク・消耗品" },
+          { id: uid(), date: `${m}-15`, biz: "mindset", type: "income", amount: 18000, note: "動画収益・紹介報酬" },
+          { id: uid(), date: `${m}-05`, biz: "mindset", type: "expense", amount: 3000, note: "編集素材" },
+          { id: uid(), date: `${m}-12`, biz: "digital", type: "income", amount: 41720, note: "AI台本テンプレ集 14本" },
+          { id: uid(), date: `${m}-16`, biz: "digital", type: "income", amount: 31840, note: "Notionテンプレ 8本" },
+          { id: uid(), date: `${m}-03`, biz: "digital", type: "expense", amount: 0, note: "GitHub Pages / 無料運用" }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentView = "overview";
+    let currentQueueTab = "pending";
+    let currentTaskFilter = "all";
+    let editingQueueId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        return Object.assign(getDefaultData(), JSON.parse(raw));
+      } catch {
+        return getDefaultData();
+      }
+    }
+
+    function saveState() {
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const info = document.getElementById("lastSavedInfo");
+      if (info) info.textContent = "最終自動保存：" + new Date(state.updatedAt).toLocaleString("ja-JP");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + view);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll("#sideNav .nav-btn, #bottomNav .bnav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+
+      const titles = {
+        overview: ["統合ダッシュボード", "HIROKI TATTOO / MINDSET UNLOCKED / AI DIGITAL BUSINESS"],
+        businesses: ["3事業管理", "各事業の顧客・企画・商品を一画面で管理"],
+        studio: ["AIコンテンツスタジオ＆承認キュー", "自動公開OFF：すべて確認・承認してから公開"],
+        tasks: ["タスク・スケジュール管理", "事業別に優先順位をつけて進行"],
+        finance: ["売上・経費・利益管理", "事業別・全体の月次収支を自動集計"],
+        backup: ["設定・バックアップ", "JSON保存・復元と将来の無料自動化拡張"]
+      };
+      document.getElementById("pageTitle").textContent = titles[view][0];
+      document.getElementById("pageSub").textContent = titles[view][1];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchBizTab(biz) {
+      document.querySelectorAll("[data-biz-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.bizTab === biz);
+      });
+      ["tattoo", "mindset", "digital"].forEach(b => {
+        document.getElementById("biz-panel-" + b).style.display = b === biz ? "block" : "none";
+      });
+    }
+
+    function calcFinance(month) {
+      const m = month || currentMonthStr();
+      const rows = state.finance.filter(f => (f.date || "").startsWith(m));
+      const sum = {
+        all: { income: 0, expense: 0 },
+        tattoo: { income: 0, expense: 0 },
+        mindset: { income: 0, expense: 0 },
+        digital: { income: 0, expense: 0 }
+      };
+      rows.forEach(r => {
+        const amt = Number(r.amount) || 0;
+        if (sum[r.biz]) sum[r.biz][r.type] += amt;
+        sum.all[r.type] += amt;
+      });
+      return { rows, sum };
+    }
+
+    /* Renders */
+    function renderAll() {
+      const mInput = document.getElementById("financeMonth");
+      if (!mInput.value) mInput.value = currentMonthStr();
+      renderOverview(mInput.value);
+      renderBusinesses();
+      renderStudioQueue();
+      renderTasks();
+      renderFinance(mInput.value);
+      const pendingCount = state.queue.filter(q => q.status === "pending").length;
+      document.getElementById("navPendingBadge").textContent = pendingCount;
+      document.getElementById("lastSavedInfo").textContent = "最終自動保存：" + new Date(state.updatedAt).toLocaleString("ja-JP");
+    }
+
+    function renderOverview(month) {
+      const { sum } = calcFinance(month);
+      const net = sum.all.income - sum.all.expense;
+      const pendingCount = state.queue.filter(q => q.status === "pending").length;
+      const openTasks = state.tasks.filter(t => !t.done).length;
+
+      document.getElementById("overviewKpis").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">今月の合計売上</div><div class="kpi-value">${yen(sum.all.income)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">今月の合計経費</div><div class="kpi-value">${yen(sum.all.expense)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">今月の純利益</div><div class="kpi-value" style="color:${net >= 0 ? '#10b981' : '#ef4444'}">${yen(net)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">承認待ち投稿</div><div class="kpi-value" style="color:#f59e0b">${pendingCount} 件</div></div>
+        <div class="kpi-card"><div class="kpi-label">未完了タスク</div><div class="kpi-value" style="color:#38bdf8">${openTasks} 件</div></div>
+      `;
+
+      document.getElementById("overviewBizCards").innerHTML = ["tattoo", "mindset", "digital"].map(biz => {
+        const meta = BIZ_META[biz];
+        const inc = sum[biz].income;
+        const prof = inc - sum[biz].expense;
+        const goal = state.goals[biz] || 100000;
+        const pct = Math.min(100, Math.round((inc / goal) * 100));
+        const pend = state.queue.filter(q => q.biz === biz && q.status === "pending").length;
+        return `
+          <div class="card biz-card ${meta.cardClass}">
+            <div class="card-header" style="margin-bottom:8px;">
+              <span class="tag ${meta.tagClass}">${meta.name}</span>
+              <span class="small muted">承認待ち ${pend}</span>
+            </div>
+            <div style="font-size:22px;font-weight:800;">${yen(inc)}</div>
+            <div class="small muted">純利益：${yen(prof)} / 目標 ${yen(goal)}</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${meta.color};"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+              <span class="small muted">目標達成 ${pct}%</span>
+              <button class="btn btn-sm" onclick="switchView('businesses');switchBizTab('${biz}')">開く →</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const maxVal = Math.max(1000, sum.tattoo.income, sum.mindset.income, sum.digital.income, sum.tattoo.expense, sum.mindset.expense, sum.digital.expense);
+      document.getElementById("revenueChart").innerHTML = ["tattoo", "mindset", "digital"].map(biz => {
+        const meta = BIZ_META[biz];
+        const iW = Math.round((sum[biz].income / maxVal) * 100);
+        const eW = Math.round((sum[biz].expense / maxVal) * 100);
+        return `
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span style="font-weight:700;">${meta.short}</span>
+              <span class="muted">売上 ${yen(sum[biz].income)} / 経費 ${yen(sum[biz].expense)}</span>
+            </div>
+            <div style="height:10px;background:#0f172a;border-radius:6px;overflow:hidden;margin-bottom:4px;">
+              <div style="height:100%;width:${iW}%;background:${meta.color};border-radius:6px;"></div>
+            </div>
+            <div style="height:7px;background:#0f172a;border-radius:6px;overflow:hidden;">
+              <div style="height:100%;width:${eW}%;background:#64748b;border-radius:6px;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const pendItems = state.queue.filter(q => q.status === "pending").slice(0, 3);
+      document.getElementById("overviewPendingList").innerHTML = pendItems.length
+        ? pendItems.map(q => `
+          <div class="list-item">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:3px;flex-wrap:wrap;">
+                <span class="tag ${BIZ_META[q.biz].tagClass}">${BIZ_META[q.biz].short}</span>
+                <span class="tag tag-muted">${esc(q.platform)}</span>
+              </div>
+              <div style="font-weight:700;">${esc(q.title)}</div>
+            </div>
+            <button class="btn btn-sm btn-success" onclick="updateQueueStatus('${q.id}','approved')">承認OK</button>
+          </div>
+        `).join("")
+        : `<div class="muted small">承認待ちの投稿はありません。</div>`;
+
+      const topTasks = state.tasks.filter(t => !t.done).slice(0, 4);
+      document.getElementById("overviewTaskList").innerHTML = topTasks.length
+        ? topTasks.map(t => `
+          <div class="list-item">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              <button class="check-btn" onclick="toggleTask('${t.id}')"></button>
+              <div>
+                <div style="font-weight:600;">${esc(t.title)}</div>
+                <div class="small muted">期限：${esc(t.due)} / 優先度：${esc(t.priority)}</div>
+              </div>
+            </div>
+            <span class="tag ${BIZ_META[t.biz].tagClass}">${BIZ_META[t.biz].short}</span>
+          </div>
+        `).join("")
+        : `<div class="muted small">未完了タスクはありません。</div>`;
+    }
+
+    function renderBusinesses() {
+      // Tattoo Bookings
+      document.getElementById("tattooBookingsBody").innerHTML = state.tattooBookings.map(b => `
+        <tr>
+          <td>${esc(b.date)}</td>
+          <td style="font-weight:700;">${esc(b.client)}</td>
+          <td>${esc(b.design)}</td>
+          <td>${yen(b.price)}</td>
+          <td>
+            <select class="select" style="min-height:36px;padding:4px 8px;" onchange="changeBookingStatus('${b.id}', this.value)">
+              ${["相談中","予約確定","施術完了","入金済"].map(s => `<option ${b.status===s?'selected':''}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteItem('tattooBookings','${b.id}')">削除</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="muted">データがありません</td></tr>`;
+
+      // Studio Apps
+      document.getElementById("studioAppsBody").innerHTML = state.studioApps.map(a => `
+        <tr>
+          <td style="font-weight:700;">${esc(a.name)}</td>
+          <td>${esc(a.city)}</td>
+          <td>
+            <select class="select" style="min-height:36px;padding:4px 8px;" onchange="changeStudioStatus('${a.id}', this.value)">
+              ${["準備中","応募済","返信待ち","面談","合格"].map(s => `<option ${a.status===s?'selected':''}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td>${esc(a.note)}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteItem('studioApps','${a.id}')">削除</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="muted">データがありません</td></tr>`;
+
+      // Mindset KPI
+      document.getElementById("mkYtSubs").value = state.mindsetKpi.ytSubs;
+      document.getElementById("mkViews").value = state.mindsetKpi.views;
+      document.getElementById("mkFollowers").value = state.mindsetKpi.followers;
+      document.getElementById("mkRevenue").value = state.mindsetKpi.revenue;
+
+      // Mindset Plans
+      document.getElementById("mindsetPlansBody").innerHTML = state.mindsetPlans.map(p => `
+        <tr>
+          <td>${esc(p.date)}</td>
+          <td><span class="tag tag-mindset">${esc(p.platform)}</span></td>
+          <td style="font-weight:700;">${esc(p.title)}</td>
+          <td>
+            <select class="select" style="min-height:36px;padding:4px 8px;" onchange="changeMindsetStatus('${p.id}', this.value)">
+              ${["企画","AI台本作成中","承認待ち","公開済"].map(s => `<option ${p.status===s?'selected':''}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteItem('mindsetPlans','${p.id}')">削除</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="muted">企画がありません</td></tr>`;
+
+      // Digital Products
+      document.getElementById("digitalProductsBody").innerHTML = state.digitalProducts.map(d => `
+        <tr>
+          <td style="font-weight:700;">${esc(d.name)}</td>
+          <td>${yen(d.price)}</td>
+          <td><input class="input" type="number" min="0" value="${d.sold}" style="min-height:36px;width:84px;" onchange="updateProductSold('${d.id}', this.value)" /></td>
+          <td style="font-weight:700;color:#10b981;">${yen(d.price * d.sold)}</td>
+          <td>
+            <select class="select" style="min-height:36px;padding:4px 8px;" onchange="changeProductStatus('${d.id}', this.value)">
+              ${["企画","制作中","販売中"].map(s => `<option ${d.status===s?'selected':''}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteItem('digitalProducts','${d.id}')">削除</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="muted">商品がありません</td></tr>`;
+
+      // Digital Ideas
+      document.getElementById("digitalIdeasList").innerHTML = state.digitalIdeas.map(i => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;">${esc(i.title)}</div>
+            <div class="small muted">見込み単価：${yen(i.estPrice)} / 優先度：${esc(i.priority)}</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="deleteItem('digitalIdeas','${i.id}')">削除</button>
+        </div>
+      `).join("") || `<div class="muted small">アイデアがありません</div>`;
+    }
+
+    function renderStudioQueue() {
+      const cnt = { pending: 0, revision: 0, approved: 0 };
+      state.queue.forEach(q => { if (cnt[q.status] !== undefined) cnt[q.status]++; });
+      document.getElementById("cntPending").textContent = cnt.pending;
+      document.getElementById("cntRevision").textContent = cnt.revision;
+      document.getElementById("cntApproved").textContent = cnt.approved;
+
+      document.querySelectorAll("[data-q-tab]").forEach(b => b.classList.toggle("active", b.dataset.qTab === currentQueueTab));
+      const list = state.queue.filter(q => q.status === currentQueueTab);
+
+      document.getElementById("approvalQueueList").innerHTML = list.length
+        ? list.map(q => `
+          <div class="card" style="background:#0f172a;box-shadow:none;">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="tag ${BIZ_META[q.biz].tagClass}">${BIZ_META[q.biz].name}</span>
+                <span class="tag tag-muted">${esc(q.platform)}</span>
+                <span class="small muted">${esc(q.createdAt)}</span>
+                ${q.approvedAt ? `<span class="tag tag-digital">承認済: ${esc(q.approvedAt)}</span>` : ""}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm" onclick="openEditModal('${q.id}')">編集</button>
+                ${q.status !== "approved" ? `<button class="btn btn-sm btn-success" onclick="updateQueueStatus('${q.id}','approved')">✅ 承認（公開OK）</button>` : ""}
+                ${q.status === "pending" ? `<button class="btn btn-sm btn-amber" onclick="updateQueueStatus('${q.id}','revision')">↩ 差し戻し</button>` : ""}
+                <button class="btn btn-sm btn-danger" onclick="deleteItem('queue','${q.id}')">削除</button>
+              </div>
+            </div>
+            <div style="font-weight:700;margin-bottom:6px;">${esc(q.title)}</div>
+            <div class="pre-box">${esc(q.body)}</div>
+          </div>
+        `).join("")
+        : `<div class="muted small">このタブに項目はありません。</div>`;
+    }
+
+    function renderTasks() {
+      const filtered = currentTaskFilter === "all"
+        ? state.tasks
+        : state.tasks.filter(t => t.biz === currentTaskFilter);
+
+      document.getElementById("tasksList").innerHTML = filtered.length
+        ? filtered.map(t => `
+          <div class="list-item ${t.done ? 'done' : ''}">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              <button class="check-btn ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
+              <div>
+                <div style="font-weight:700;${t.done ? 'text-decoration:line-through;' : ''}">${esc(t.title)}</div>
+                <div class="small muted">期限：${esc(t.due)} / 優先度：${esc(t.priority)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="tag ${BIZ_META[t.biz].tagClass}">${BIZ_META[t.biz].short}</span>
+              <button class="btn btn-sm btn-danger" onclick="deleteItem('tasks','${t.id}')">削除</button>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="muted small">タスクがありません。</div>`;
+    }
+
+    function renderFinance(month) {
+      const { rows, sum } = calcFinance(month);
+      document.getElementById("financeSummaryBody").innerHTML = [
+        ["tattoo", "HIROKI TATTOO"],
+        ["mindset", "MINDSET UNLOCKED"],
+        ["digital", "AI DIGITAL BUSINESS"],
+        ["all", "合計（3事業）"]
+      ].map(([k, label]) => {
+        const prof = sum[k].income - sum[k].expense;
+        return `
+          <tr style="${k==='all'?'font-weight:800;background:#0f172a;':''}">
+            <td>${label}</td>
+            <td>${yen(sum[k].income)}</td>
+            <td>${yen(sum[k].expense)}</td>
+            <td style="color:${prof >= 0 ? '#10b981' : '#ef4444'}">${yen(prof)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const sorted = [...rows].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      document.getElementById("financeListBody").innerHTML = sorted.length
+        ? sorted.map(r => `
+          <tr>
+            <td>${esc(r.date)}</td>
+            <td><span class="tag ${BIZ_META[r.biz].tagClass}">${BIZ_META[r.biz].short}</span></td>
+            <td><span class="tag ${r.type==='income'?'tag-digital':'tag-danger'}">${r.type==='income'?'売上':'経費'}</span></td>
+            <td>${esc(r.note)}</td>
+            <td style="font-weight:700;">${yen(r.amount)}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="deleteItem('finance','${r.id}')">削除</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="6" class="muted">この月の収支記録はありません</td></tr>`;
+    }
+
+    /* Actions */
+    function deleteItem(collection, id) {
+      state[collection] = state[collection].filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast("削除しました");
+    }
+
+    function addTattooBooking(e) {
+      e.preventDefault();
+      state.tattooBookings.unshift({
+        id: uid(),
+        client: document.getElementById("tClient").value.trim(),
+        design: document.getElementById("tDesign").value.trim(),
+        date: document.getElementById("tDate").value,
+        price: Number(document.getElementById("tPrice").value) || 0,
+        status: "相談中"
+      });
+      e.target.reset();
+      saveState(); renderAll(); showToast("予約を追加しました");
+    }
+    function changeBookingStatus(id, val) {
+      const item = state.tattooBookings.find(x => x.id === id);
+      if (item) { item.status = val; saveState(); renderAll(); }
+    }
+
+    function addStudioApp(e) {
+      e.preventDefault();
+      state.studioApps.unshift({
+        id: uid(),
+        name: document.getElementById("sName").value.trim(),
+        city: document.getElementById("sCity").value.trim(),
+        status: document.getElementById("sStatus").value,
+        note: document.getElementById("sNote").value.trim()
+      });
+      e.target.reset();
+      saveState(); renderAll(); showToast("応募を追加しました");
+    }
+    function changeStudioStatus(id, val) {
+      const item = state.studioApps.find(x => x.id === id);
+      if (item) { item.status = val; saveState(); }
+    }
+
+    function saveMindsetKpi() {
+      state.mindsetKpi = {
+        ytSubs: Number(document.getElementById("mkYtSubs").value) || 0,
+        views: Number(document.getElementById("mkViews").value) || 0,
+        followers: Number(document.getElementById("mkFollowers").value) || 0,
+        revenue: Number(document.getElementById("mkRevenue").value) || 0
+      };
+      saveState(); showToast("KPIを保存しました");
+    }
+
+    function addMindsetPlan(e) {
+      e.preventDefault();
+      state.mindsetPlans.unshift({
+        id: uid(),
+        title: document.getElementById("mpTitle").value.trim(),
+        platform: document.getElementById("mpPlatform").value,
+        date: document.getElementById("mpDate").value,
+        status: "企画"
+      });
+      e.target.reset();
+      saveState(); renderAll(); showToast("企画を追加しました");
+    }
+    function changeMindsetStatus(id, val) {
+      const item = state.mindsetPlans.find(x => x.id === id);
+      if (item) { item.status = val; saveState(); }
+    }
+
+    function addDigitalProduct(e) {
+      e.preventDefault();
+      state.digitalProducts.unshift({
+        id: uid(),
+        name: document.getElementById("dpName").value.trim(),
+        price: Number(document.getElementById("dpPrice").value) || 0,
+        sold: Number(document.getElementById("dpSold").value) || 0,
+        status: document.getElementById("dpStatus").value
+      });
+      e.target.reset();
+      saveState(); renderAll(); showToast("商品を追加しました");
+    }
+    function updateProductSold(id, val) {
+      const item = state.digitalProducts.find(x => x.id === id);
+      if (item) { item.sold = Number(val) || 0; saveState(); renderAll(); }
+    }
+    function changeProductStatus(id, val) {
+      const item = state.digitalProducts.find(x => x.id === id);
+      if (item) { item.status = val; saveState(); }
+    }
+
+    function addDigitalIdea(e) {
+      e.preventDefault();
+      state.digitalIdeas.unshift({
+        id: uid(),
+        title: document.getElementById("diTitle").value.trim(),
+        estPrice: Number(document.getElementById("diEstPrice").value) || 0,
+        priority: document.getElementById("diPriority").value
+      });
+      e.target.reset();
+      saveState(); renderAll(); showToast("アイデアを追加しました");
+    }
+
+    function generateContent() {
+      const biz = document.getElementById("genBiz").value;
+      const platform = document.getElementById("genPlatform").value;
+      const theme = document.getElementById("genTheme").value.trim() || "最新の取り組み・価値提供";
+      const target = document.getElementById("genTarget").value.trim() || "20〜30代の関心層";
+      const bizName = BIZ_META[biz].name;
+
+      let draft = "";
+      if (platform === "海外スタジオ応募メール") {
+        draft = `Subject: Guest Spot Inquiry - Hiroki (Japanese Tattoo Artist)\n\nHi [Studio Name] team,\n\nMy name is Hiroki, a tattoo artist focusing on ${theme}.\nI admire your studio's work and would love to apply for a guest spot.\n\nPortfolio: [Your Instagram / PDF Link]\nAvailable dates: [Month / Dates]\n\nBest regards,\nHiroki`;
+      } else if (platform === "YouTube台本") {
+        draft = `【タイトル案】${theme}で結果が変わる3つのポイント\n\n[冒頭フック 0:00-0:15]\n「${target}の方へ。実は${theme}で一番もったいない落とし穴があります。」\n\n[本編 0:15-2:30]\n1. 最初に決めるべき基準\n2. 継続するための仕組み化\n3. 今日からできる小さな一歩\n\n[CTA 2:30-3:00]\n「役立ったら保存・チャンネル登録よろしくお願いします。」`;
+      } else {
+        draft = `【${theme}】\n\n${target}に向けて、今いちばん大切なポイントをまとめました。\n\n✔ ポイント1：まずは小さくテストする\n✔ ポイント2：数字を見て改善を回す\n✔ ポイント3：自分の強みに集中する\n\n質問や相談はDM・コメントからどうぞ。\n\n#${bizName.replace(/\s+/g,"")} #${theme.replace(/\s+/g,"")} #毎日改善`;
+      }
+
+      const prompt = `あなたは「${bizName}」の専属プロ編集者です。\n以下の条件で、${platform}向けの反応率が高いコンテンツを作成してください。\n\n・テーマ：${theme}\n・ターゲット：${target}\n・トーン：誠実でシャープ、過度に煽らない\n・出力形式：1. フック3案 / 2. 完成本文 / 3. ハッシュタグ5個 / 4. 行動喚起(CTA)`;
+
+      document.getElementById("genDraft").value = draft;
+      document.getElementById("genPrompt").value = prompt;
+      showToast("下書きとプロンプトを生成しました");
+    }
+
+    function saveDraftToQueue() {
+      const body = document.getElementById("genDraft").value.trim();
+      if (!body) { showToast("先に下書きを生成してください"); return; }
+      const biz = document.getElementById("genBiz").value;
+      const platform = document.getElementById("genPlatform").value;
+      const theme = document.getElementById("genTheme").value.trim() || "新規投稿案";
+      state.queue.unshift({
+        id: uid(),
+        biz,
+        platform,
+        title: theme,
+        body,
+        status: "pending",
+        createdAt: new Date().toLocaleString("ja-JP"),
+        approvedAt: ""
+      });
+      saveState();
+      renderAll();
+      setQueueTab("pending");
+      showToast("承認待ちキューに保存しました");
+    }
+
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el.value) { showToast("コピーする内容がありません"); return; }
+      navigator.clipboard.writeText(el.value).then(() => showToast("コピーしました")).catch(() => {
+        el.select(); document.execCommand("copy"); showToast("コピーしました");
+      });
+    }
+
+    function setQueueTab(tab) {
+      currentQueueTab = tab;
+      renderStudioQueue();
+    }
+
+    function updateQueueStatus(id, status) {
+      const item = state.queue.find(q => q.id === id);
+      if (!item) return;
+      item.status = status;
+      if (status === "approved") item.approvedAt = new Date().toLocaleString("ja-JP");
+      saveState();
+      renderAll();
+      showToast(status === "approved" ? "承認しました（公開OK）" : "差し戻しました");
+    }
+
+    function openEditModal(id) {
+      const item = state.queue.find(q => q.id === id);
+      if (!item) return;
+      editingQueueId = id;
+      document.getElementById("editTitle").value = item.title;
+      document.getElementById("editBody").value = item.body;
+      document.getElementById("editModal").classList.add("open");
+    }
+    function closeEditModal() {
+      editingQueueId = null;
+      document.getElementById("editModal").classList.remove("open");
+    }
+    function saveEditModal() {
+      const item = state.queue.find(q => q.id === editingQueueId);
+      if (item) {
+        item.title = document.getElementById("editTitle").value.trim() || item.title;
+        item.body = document.getElementById("editBody").value;
+        saveState(); renderAll(); showToast("編集内容を保存しました");
+      }
+      closeEditModal();
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      state.tasks.unshift({
+        id: uid(),
+        title: document.getElementById("tkTitle").value.trim(),
+        biz: document.getElementById("tkBiz").value,
+        due: document.getElementById("tkDue").value,
+        priority: document.getElementById("tkPriority").value,
+        done: false
+      });
+      e.target.reset();
+      saveState(); renderAll(); showToast("タスクを追加しました");
+    }
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); renderAll(); }
+    }
+    function setTaskFilter(f) {
+      currentTaskFilter = f;
+      document.querySelectorAll("#taskFilterTabs .tab-btn").forEach((b, i) => {
+        const keys = ["all", "tattoo", "mindset", "digital"];
+        b.classList.toggle("active", keys[i] === f);
+      });
+      renderTasks();
+    }
+
+    function addFinance(e) {
+      e.preventDefault();
+      state.finance.unshift({
+        id: uid(),
+        date: document.getElementById("fnDate").value,
+        biz: document.getElementById("fnBiz").value,
+        type: document.getElementById("fnType").value,
+        amount: Number(document.getElementById("fnAmount").value) || 0,
+        note: document.getElementById("fnNote").value.trim()
+      });
+      e.target.reset();
+      document.getElementById("fnDate").value = todayStr();
+      saveState(); renderAll(); showToast("収支を記録しました");
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hiroki-ai-business-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSONバックアップを保存しました");
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = Object.assign(getDefaultData(), parsed);
+          saveState();
+          renderAll();
+          showToast("バックアップを復元しました");
+        } catch {
+          showToast("JSONファイルの読み込みに失敗しました");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function resetDemoData() {
+      state = getDefaultData();
+      saveState();
+      renderAll();
+      showToast("サンプルデータに戻しました");
+    }
+
+    /* Event Binding */
+    document.querySelectorAll("#sideNav .nav-btn, #bottomNav .bnav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    document.querySelectorAll("[data-biz-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchBizTab(btn.dataset.bizTab));
+    });
+
+    // Init defaults
+    document.getElementById("tDate").value = todayStr();
+    document.getElementById("mpDate").value = todayStr();
+    document.getElementById("tkDue").value = todayStr();
+    document.getElementById("fnDate").value = todayStr();
+    document.getElementById("financeMonth").value = currentMonthStr();
+    renderAll();
+  </script>
+</body>
+</html>

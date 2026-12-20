@@ -600,7 +600,7 @@
           <p class="page-sub" id="pageSub">HIROKI TATTOO / MINDSET UNLOCKED / AI DIGITAL BUSINESS</p>
         </div>
         <div class="topbar-actions">
-          <span class="safety-pill">サンプルデータ編集可能</span>
+          <span class="safety-pill">実データ（2026-12-20更新）</span>
           <button class="btn btn-sm" onclick="exportBackup()">⬇️ バックアップ保存</button>
         </div>
       </header>
@@ -954,7 +954,7 @@
                 ⬆️ JSONファイルを復元
                 <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
               </label>
-              <button class="btn btn-danger" onclick="resetDemoData()">🔄 サンプルデータに戻す</button>
+              <button class="btn btn-danger" onclick="resetDemoData()">🔄 実データ初期値に戻す</button>
             </div>
             <div class="small muted" id="lastSavedInfo"></div>
           </div>
@@ -1025,7 +1025,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "hiroki_ai_business_system_v1";
+    const STORAGE_KEY = "hiroki_ai_business_system_v2_real";
 
     const BIZ_META = {
       tattoo:  { name: "HIROKI TATTOO", short: "TATTOO", color: "#f59e0b", tagClass: "tag-tattoo", cardClass: "biz-tattoo" },
@@ -1040,71 +1040,36 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
     function getDefaultData() {
-      const m = currentMonthStr();
+      // 実データ初期値（2026-12-20時点。数字は確認済みのもののみ、不明は0）
       return {
         updatedAt: new Date().toISOString(),
         goals: { tattoo: 300000, mindset: 100000, digital: 150000 },
         tattooBookings: [
-          { id: uid(), date: `${m}-22`, client: "佐藤 健太", design: "ブラック＆グレー 前腕", price: 55000, status: "予約確定" },
-          { id: uid(), date: `${m}-14`, client: "田中 美咲", design: "ファインライン 植物", price: 32000, status: "入金済" },
-          { id: uid(), date: `${m}-28`, client: "Alex M.", design: "和彫り ワンポイント", price: 48000, status: "相談中" }
+          { id: uid(), date: "2026-11-08", client: "初予約のお客様", design: "惑星＋レタリング（持ち込み）", price: 8000, status: "完了" }
         ],
-        studioApps: [
-          { id: uid(), name: "Bangkok Ink Studio", city: "タイ・バンコク", status: "返信待ち", note: "ポートフォリオPDF送付済" },
-          { id: uid(), name: "Melb Tattoo Co.", city: "豪州・メルボルン", status: "準備中", note: "英語カバーレター作成中" }
-        ],
-        mindsetKpi: { ytSubs: 1240, views: 38500, followers: 4200, revenue: 18000 },
+        studioApps: [],
+        mindsetKpi: { ytSubs: 0, views: 1118, followers: 3, revenue: 0 },
         mindsetPlans: [
-          { id: uid(), date: `${m}-20`, platform: "YouTube", title: "迷いが消える朝の思考リセット3分", status: "AI台本作成中" },
-          { id: uid(), date: `${m}-21`, platform: "TikTok", title: "行動できない人が最初に捨てる習慣", status: "承認待ち" },
-          { id: uid(), date: `${m}-16`, platform: "Instagram", title: "毎日1%だけ変えるルール", status: "公開済" }
+          { id: uid(), date: "2026-12-20", platform: "Instagram", title: "#011 Confidence Is Evidence（19時枠）", status: "承認済" },
+          { id: uid(), date: "2026-12-21", platform: "Instagram", title: "当たり型 Nobody Cares About Your Excuses（12時枠）", status: "承認済" },
+          { id: uid(), date: "2026-12-21", platform: "Instagram", title: "当たり型 Nobody Owes You a Better Life（19時枠）", status: "承認済" }
         ],
         digitalProducts: [
-          { id: uid(), name: "AI台本＆構成テンプレ集", price: 2980, sold: 14, status: "販売中" },
-          { id: uid(), name: "個人事業主向けタスク管理Notion", price: 3980, sold: 8, status: "販売中" },
-          { id: uid(), name: "タトゥー集客リール設計ガイド", price: 4980, sold: 0, status: "制作中" }
+          { id: uid(), name: "SUZURIグッズ 20デザイン/80アイテム", price: 842, sold: 0, status: "販売中" }
         ],
-        digitalIdeas: [
-          { id: uid(), title: "海外スタジオ応募用 英語メールテンプレパック", estPrice: 1980, priority: "高" },
-          { id: uid(), title: "AIショート動画フック100選", estPrice: 1480, priority: "中" }
-        ],
-        queue: [
-          {
-            id: uid(),
-            biz: "tattoo",
-            platform: "Instagram",
-            title: "今月の空き枠案内（サンプル）",
-            body: "【ご予約空き枠のご案内】\nブラック＆グレー / ファインライン対応可能です。\nデザインのご相談はDMからお気軽にどうぞ。\n\n#tattoo #blackandgrey #tokyo",
-            status: "pending",
-            createdAt: new Date().toLocaleString("ja-JP"),
-            approvedAt: ""
-          },
-          {
-            id: uid(),
-            biz: "mindset",
-            platform: "TikTok",
-            title: "行動できない人が捨てる習慣（サンプル）",
-            body: "完璧に準備してから動こうとしていませんか？\n成功する人は「60点で出して直す」を繰り返します。\n今日やることを1つだけ書き出してみてください。\n\n#マインドセット #自己成長 #行動力",
-            status: "pending",
-            createdAt: new Date().toLocaleString("ja-JP"),
-            approvedAt: ""
-          }
-        ],
+        digitalIdeas: [],
+        queue: [],
         tasks: [
-          { id: uid(), title: "承認待ち投稿2件を確認してOK判断", biz: "mindset", due: todayStr(), priority: "高", done: false },
-          { id: uid(), title: "バンコクのスタジオへフォローメール確認", biz: "tattoo", due: `${m}-21`, priority: "高", done: false },
-          { id: uid(), title: "新作ガイドの販売ページ見出しを確定", biz: "digital", due: `${m}-23`, priority: "中", done: false },
-          { id: uid(), title: "インク・ニードル消耗品の経費記帳", biz: "tattoo", due: `${m}-19`, priority: "低", done: true }
+          { id: uid(), title: "年末予約枠 12/14-12/28（休みなし）DM確認", biz: "tattoo", due: "2026-12-28", priority: "高", done: false },
+          { id: uid(), title: "MINDSET 1日3本 承認タップ", biz: "mindset", due: todayStr(), priority: "高", done: false },
+          { id: uid(), title: "@hiroki___1 フォロワー192 / @mind.setunlockeddaily フォロワー3（2026-12-20）", biz: "tattoo", due: todayStr(), priority: "低", done: true },
+          { id: uid(), title: "YouTube 1位Shorts Nobody Is Coming to Save You 666回", biz: "mindset", due: todayStr(), priority: "低", done: true },
+          { id: uid(), title: "SUZURI売上チェック（12/16時点 ¥0）", biz: "digital", due: todayStr(), priority: "中", done: false }
         ],
         finance: [
-          { id: uid(), date: `${m}-14`, biz: "tattoo", type: "income", amount: 32000, note: "施術代（田中様）" },
-          { id: uid(), date: `${m}-08`, biz: "tattoo", type: "income", amount: 75000, note: "施術代（カバーアップ）" },
-          { id: uid(), date: `${m}-10`, biz: "tattoo", type: "expense", amount: 14500, note: "インク・消耗品" },
-          { id: uid(), date: `${m}-15`, biz: "mindset", type: "income", amount: 18000, note: "動画収益・紹介報酬" },
-          { id: uid(), date: `${m}-05`, biz: "mindset", type: "expense", amount: 3000, note: "編集素材" },
-          { id: uid(), date: `${m}-12`, biz: "digital", type: "income", amount: 41720, note: "AI台本テンプレ集 14本" },
-          { id: uid(), date: `${m}-16`, biz: "digital", type: "income", amount: 31840, note: "Notionテンプレ 8本" },
-          { id: uid(), date: `${m}-03`, biz: "digital", type: "expense", amount: 0, note: "GitHub Pages / 無料運用" }
+          { id: uid(), date: "2026-11-08", biz: "tattoo", type: "income", amount: 8000, note: "初予約 施術代" },
+          { id: uid(), date: "2026-12-16", biz: "digital", type: "income", amount: 0, note: "SUZURI売上 ¥0（確認済）" },
+          { id: uid(), date: "2026-12-20", biz: "mindset", type: "income", amount: 0, note: "YouTube収益 ¥0（登録0・視聴1,118回）" }
         ]
       };
     }
@@ -1736,7 +1701,7 @@
       state = getDefaultData();
       saveState();
       renderAll();
-      showToast("サンプルデータに戻しました");
+      showToast("実データ初期値に戻しました");
     }
 
     /* Event Binding */
